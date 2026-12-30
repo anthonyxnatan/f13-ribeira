@@ -113,19 +113,27 @@ static class Motor {
 
 static class Atualizador {
 #if TESTE
-    const string Base = "http://127.0.0.1:8099/";
+    const string Base = "http://127.0.0.1:8099/", Direto = "http://127.0.0.1:8098/versao.txt";
 #else
-    const string Base = "https://raw.githubusercontent.com/anthonyxnatan/f13-ribeira/main/";
+    const string Base = "https://raw.githubusercontent.com/anthonyxnatan/f13-ribeira/main/", Direto = "https://api.github.com/repos/anthonyxnatan/f13-ribeira/contents/versao.txt";
 #endif
     public class Info { public Version V; public string Arquivo, Sha; }
     class Web : WebClient { public int Ms; protected override WebRequest GetWebRequest(Uri u) { var q = base.GetWebRequest(u); q.Timeout = Ms; return q; } }
     static Web Novo(int ms) { ServicePointManager.SecurityProtocol |= (SecurityProtocolType)3072; /* TLS 1.2 */ return new Web { Ms = ms }; }
     // versao.txt: "1.2.0 F13-Amigos-1.2.0.exe SHA256". Devolve null se ja estiver na ultima
+    // Le de dois lugares e fica com a maior: o raw guarda cache de 5 min; a API e mais fresca, mas limita consultas por hora
     public static Info Checar() {
-        using (var w = Novo(8000)) {
-            var p = w.DownloadString(Base + "versao.txt?t=" + DateTime.UtcNow.Ticks).Trim().Split(new[] { ' ' });
+        Info m = null; Exception erro = null;
+        foreach (var u in new[] { Direto, Base + "versao.txt" }) try { var i = Ler(u); if (m == null || i.V > m.V) m = i; } catch (Exception x) { erro = x; }
+        if (m == null) throw erro;
+        return m.V > new Version(Versao.N) ? m : null;
+    }
+    static Info Ler(string url) {
+        using (var w = Novo(6000)) {
+            w.Headers[HttpRequestHeader.UserAgent] = "Ribeira13-Setup"; w.Headers[HttpRequestHeader.Accept] = "application/vnd.github.raw+json";
+            var p = w.DownloadString(url).Trim().Split(new[] { ' ' });
             if (p.Length != 3 || !Regex.IsMatch(p[1], @"^[\w.\-]+\.exe$") || !Regex.IsMatch(p[2], "^[0-9A-Fa-f]{64}$")) throw new Exception("versao.txt invalido");
-            var v = new Version(p[0]); return v > new Version(Versao.N) ? new Info { V = v, Arquivo = p[1], Sha = p[2] } : null;
+            return new Info { V = new Version(p[0]), Arquivo = p[1], Sha = p[2] };
         }
     }
     // Baixa, confere e troca o proprio .exe (o Windows deixa renomear um programa aberto)

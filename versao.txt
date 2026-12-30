@@ -1,1 +1,1 @@
-1.2.1 Ribeira13-1.2.1.exe 3047ad5816633ba0dca91b7f09177565c3171c04bc11f6a68c42d8a37e25c3f0
+1.2.2 Ribeira13-1.2.2.exe cffe0fcdcfbb8f21bbfbd0df6deff47bb6fd6c39d28ab41e4943b9d73bd6cde6
