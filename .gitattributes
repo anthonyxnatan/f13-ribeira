@@ -1,0 +1,4 @@
+*.exe binary
+*.uasset binary
+*.uexp binary
+*.txt text eol=lf

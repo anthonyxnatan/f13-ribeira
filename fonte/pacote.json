@@ -1,0 +1,77 @@
+[
+ {
+  "nome": "Son of Binha",
+  "papel": "O Líder",
+  "lugar": "Kenny",
+  "atributos": {
+   "Compostura": 7,
+   "Sorte": 5,
+   "Conserto": 4,
+   "Velocidade": 5,
+   "Resistência": 5,
+   "Furtividade": 3,
+   "Força": 6
+  },
+  "vaga": "Head"
+ },
+ {
+  "nome": "Professor Roinha",
+  "papel": "O Professor",
+  "lugar": "Eric",
+  "atributos": {
+   "Compostura": 5,
+   "Sorte": 4,
+   "Conserto": 10,
+   "Velocidade": 3,
+   "Resistência": 4,
+   "Furtividade": 6,
+   "Força": 3
+  },
+  "vaga": "Nerd"
+ },
+ {
+  "nome": "Cau Whale",
+  "papel": "O Técnico",
+  "lugar": "Shelly",
+  "atributos": {
+   "Compostura": 5,
+   "Sorte": 3,
+   "Conserto": 9,
+   "Velocidade": 2,
+   "Resistência": 3,
+   "Furtividade": 5,
+   "Força": 8
+  },
+  "vaga": "Shelly"
+ },
+ {
+  "nome": "GusGus",
+  "papel": "O Pro Player",
+  "lugar": "Adam",
+  "atributos": {
+   "Compostura": 9,
+   "Sorte": 3,
+   "Conserto": 3,
+   "Velocidade": 7,
+   "Resistência": 5,
+   "Furtividade": 6,
+   "Força": 2
+  },
+  "vaga": "Tough"
+ },
+ {
+  "nome": "Caio Limpurb",
+  "papel": "O Corredor",
+  "lugar": "Chad",
+  "atributos": {
+   "Compostura": 4,
+   "Sorte": 6,
+   "Conserto": 4,
+   "Velocidade": 7,
+   "Resistência": 7,
+   "Furtividade": 4,
+   "Força": 3
+  },
+  "vaga": "Prep"
+ }
+]
