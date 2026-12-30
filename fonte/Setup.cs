@@ -31,7 +31,6 @@ static class Motor {
             }
         return l;
     }
-    public static List<Ficha> Fichas() { using (var r = new StreamReader(Assembly.GetExecutingAssembly().GetManifestResourceStream("pacote.json"), Encoding.UTF8)) return new JavaScriptSerializer().Deserialize<List<Ficha>>(r.ReadToEnd()); }
     static string Hex(byte[] b) { return BitConverter.ToString(b).Replace("-", ""); }
     public static string Codigo() {
         using (var h = SHA256.Create()) {
@@ -141,8 +140,6 @@ static class Atualizador {
     public static void Limpar() { for (int n = 0; n < 20; n++) try { File.Delete(Application.ExecutablePath + ".velho"); return; } catch { Thread.Sleep(250); } }
 }
 
-public class Ficha { public string nome { get; set; } public string papel { get; set; } public string lugar { get; set; } public Dictionary<string, int> atributos { get; set; } }
-
 static class Cor {
     public static readonly Color Fundo = Color.FromArgb(9, 19, 27), Carta = Color.FromArgb(17, 34, 45), Linha = Color.FromArgb(38, 62, 74), Osso = Color.FromArgb(238, 226, 200),
         Fraco = Color.FromArgb(146, 166, 170), Lua = Color.FromArgb(240, 186, 104), LuaClara = Color.FromArgb(250, 208, 138), Brasa = Color.FromArgb(226, 74, 48);
@@ -167,20 +164,6 @@ class Botao : Button {
         TextRenderer.DrawText(g, Text, Font, ClientRectangle, t, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
     }
 }
-class Carta : Control {
-    readonly Ficha f; public Carta(Ficha x) { f = x; DoubleBuffered = true; Font = new Font("Segoe UI", 9f); AccessibleName = f.nome + ", no lugar de " + f.lugar; }
-    protected override void OnPaint(PaintEventArgs e) {
-        var g = e.Graphics; float k = Width / 148f; g.SmoothingMode = SmoothingMode.AntiAlias; g.Clear(Cor.Fundo);
-        using (var p = Cor.Redondo(new RectangleF(0, 0, Width - 1, Height - 1), 8 * k)) using (var b = new SolidBrush(Cor.Carta)) g.FillPath(b, p);
-        Action<string, Font, float, float, Color, TextFormatFlags> T = (s, ft, y, h, c, fl) => TextRenderer.DrawText(g, s, ft, new Rectangle((int)(10 * k), (int)(y * k), Width - (int)(20 * k), (int)(h * k)), c, fl | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding | TextFormatFlags.SingleLine);
-        using (var n = new Font("Segoe UI", 10.5f, FontStyle.Bold)) T(f.nome, n, 10, 20, Cor.Osso, TextFormatFlags.Left);
-        T("no lugar de " + f.lugar, Font, 30, 17, Cor.Fraco, TextFormatFlags.Left);
-        float yy = 56; foreach (var a in f.atributos.OrderByDescending(x => x.Value).Take(2)) {   // os dois pontos fortes
-            T(a.Key, Font, yy, 16, Cor.Osso, TextFormatFlags.Left); T(a.Value.ToString(), Font, yy, 16, Cor.Lua, TextFormatFlags.Right);
-            using (var b = new SolidBrush(Cor.Linha)) g.FillRectangle(b, 10 * k, (yy + 18) * k, 128 * k, 3 * k); using (var b = new SolidBrush(Cor.Lua)) g.FillRectangle(b, 10 * k, (yy + 18) * k, 12.8f * k * a.Value, 3 * k); yy += 28;
-        }
-    }
-}
 class Barra : Control { int v; public int Value { get { return v; } set { v = value; Invalidate(); } } public Barra() { DoubleBuffered = true; }
     protected override void OnPaint(PaintEventArgs e) { e.Graphics.Clear(Cor.Linha); using (var b = new SolidBrush(Cor.Lua)) e.Graphics.FillRectangle(b, 0, 0, Width * v / 100f, Height); } }
 
@@ -191,17 +174,15 @@ class Janela : Form {
     Botao B(string t, int x, int y, int w, int h, float f, bool cheio, EventHandler e) { var b = new Botao { Text = t, Cheio = cheio, Font = new Font("Segoe UI", f, cheio ? FontStyle.Bold : FontStyle.Regular) }; b.SetBounds(x, y, w, h); b.Click += e; Controls.Add(b); return b; }
     public Janela(string jogo, string acao, bool checarNova) {
         auto = acao; checar = checarNova; SuspendLayout(); AutoScaleDimensions = new SizeF(96, 96); AutoScaleMode = AutoScaleMode.Dpi;
-        Text = "Ribeira 13"; ClientSize = new Size(820, 556); BackColor = Cor.Fundo; FormBorderStyle = FormBorderStyle.FixedSingle; MaximizeBox = false; StartPosition = FormStartPosition.CenterScreen;
+        Text = "Ribeira 13"; ClientSize = new Size(820, 432); BackColor = Cor.Fundo; FormBorderStyle = FormBorderStyle.FixedSingle; MaximizeBox = false; StartPosition = FormStartPosition.CenterScreen;
         try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
         var capa = new Capa(); capa.SetBounds(0, 0, 820, 230); Controls.Add(capa);
-        var fichas = Motor.Fichas(); var cartas = new Panel { AutoScroll = fichas.Count > 5, BackColor = Cor.Fundo }; cartas.SetBounds(20, 232, 780, fichas.Count > 5 ? 136 : 118);
-        for (int i = 0; i < fichas.Count; i++) { var c = new Carta(fichas[i]); c.SetBounds(i * 158, 0, 148, 116); cartas.Controls.Add(c); } Controls.Add(cartas);
-        pasta = L("", 20, 372, 640, 24, 9.5f, Cor.Fraco); pasta.AutoEllipsis = true; pasta.TextAlign = ContentAlignment.MiddleLeft;
-        bProc = B("Trocar pasta", 680, 370, 120, 28, 9.5f, false, (s, e) => Procurar());
-        st = L("", 18, 414, 500, 34, 15, Cor.Osso, FontStyle.Bold); sub = L("", 20, 450, 490, 46, 10, Cor.Fraco);
-        bIns = B("Instalar", 540, 414, 260, 56, 14, true, (s, e) => Rodar("instalar")); bRem = B("Desfazer mods", 540, 478, 260, 32, 9.5f, false, (s, e) => Rodar("remover"));
-        bar.SetBounds(20, 506, 490, 4); bar.Visible = false; Controls.Add(bar);
-        lv = L("Versão " + Versao.N, 20, 526, 780, 20, 8.5f, Cor.Fraco); AcceptButton = bIns; ResumeLayout(false);
+        pasta = L("", 20, 248, 640, 24, 9.5f, Cor.Fraco); pasta.AutoEllipsis = true; pasta.TextAlign = ContentAlignment.MiddleLeft;
+        bProc = B("Trocar pasta", 680, 246, 120, 28, 9.5f, false, (s, e) => Procurar());
+        st = L("", 18, 290, 500, 34, 15, Cor.Osso, FontStyle.Bold); sub = L("", 20, 326, 490, 46, 10, Cor.Fraco);
+        bIns = B("Instalar", 540, 290, 260, 56, 14, true, (s, e) => Rodar("instalar")); bRem = B("Desfazer mods", 540, 354, 260, 32, 9.5f, false, (s, e) => Rodar("remover"));
+        bar.SetBounds(20, 382, 490, 4); bar.Visible = false; Controls.Add(bar);
+        lv = L("Versão " + Versao.N, 20, 402, 780, 20, 8.5f, Cor.Fraco); AcceptButton = bIns; ResumeLayout(false);
         Jogo = jogo ?? Motor.Achar() ?? ""; Atualizar();
         Shown += (s, e) => { bIns.Focus(); if (checar) Buscar(); else Pronto(""); };
         FormClosing += (s, e) => { if (ocupado) e.Cancel = true; };
