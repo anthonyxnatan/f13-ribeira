@@ -61,8 +61,16 @@ static class Motor {
     static string Hex(byte[] b) { return BitConverter.ToString(b); }
     static string SomaArq(string f) { using (var h = SHA256.Create()) using (var s = File.OpenRead(f)) return Hex(h.ComputeHash(s)); }
     static byte[] LerEntrada(ZipArchive z, string n) { using (var x = z.GetEntry(n).Open()) using (var m = new MemoryStream()) { x.CopyTo(m); return m.ToArray(); } }
-    static bool Serve(string arq, byte[] r) { if (Encoding.ASCII.GetString(r, 0, 4) != "RMD1") throw new Exception("Remendo invalido"); return File.Exists(arq) && new FileInfo(arq).Length == BitConverter.ToInt64(r, 68) && SomaArq(arq) == Hex(r.Skip(4).Take(32).ToArray()); }
+    // "TXT1": troca um trecho de um arquivo de configuracao (tamanho do trecho antigo, antigo, novo)
+    static bool Texto(byte[] r) { return Encoding.ASCII.GetString(r, 0, 4) == "TXT1"; }
+    static byte[] Trocar(byte[] a, byte[] r) {
+        int n = BitConverter.ToInt32(r, 4), em = -1, vezes = 0;
+        for (int i = 0; i + n <= a.Length; i++) { int k = 0; while (k < n && a[i + k] == r[8 + k]) k++; if (k == n) { vezes++; em = i; } }
+        return vezes != 1 ? null : a.Take(em).Concat(r.Skip(8 + n)).Concat(a.Skip(em + n)).ToArray();
+    }
+    static bool Serve(string arq, byte[] r) { if (Texto(r)) return File.Exists(arq) && Trocar(File.ReadAllBytes(arq), r) != null; if (Encoding.ASCII.GetString(r, 0, 4) != "RMD1") throw new Exception("Remendo invalido"); return File.Exists(arq) && new FileInfo(arq).Length == BitConverter.ToInt64(r, 68) && SomaArq(arq) == Hex(r.Skip(4).Take(32).ToArray()); }
     static byte[] Remendar(byte[] a, byte[] r) {
+        if (Texto(r)) return Trocar(a, r);
         int n = BitConverter.ToInt32(r, 76), p = 80; long de = 0;
         using (var m = new MemoryStream(a.Length + 4096)) {
             for (int i = 0; i < n; i++) {
@@ -78,6 +86,9 @@ static class Motor {
     static readonly string[] Ok = { ".uasset", ".uexp", ".ubulk", ".umap", ".ufont", ".locres", ".bnk", ".wem", ".mp4" };
     static string J(string a, string b) { return Path.Combine(a, b.Replace('/', Path.DirectorySeparatorChar)); }
     public static string Cont(string g) { return J(g, "SummerCamp/Content"); }
+    // "@Config/DefaultEngine.ini" e o unico item fora da pasta Content
+    const string Ini = "@Config/DefaultEngine.ini";
+    static string Destino(string g, string rel) { return rel.Equals(Ini, StringComparison.OrdinalIgnoreCase) ? J(g, "SummerCamp/Config/DefaultEngine.ini") : J(Cont(g), rel); }
     static string Dados(string g) { return Path.Combine(g, "_F13Amigos"); }
 
     static List<Item> Carregar() {
@@ -86,7 +97,7 @@ static class Motor {
             foreach (var e in z.Entries) {
                 var p = e.FullName; if (p.EndsWith("/")) continue; if (p.EndsWith(Rem)) p = p.Substring(0, p.Length - Rem.Length);
                 if (p.Contains("\\") || p.Contains(":") || p.StartsWith("/") || p.Split(new[] { '/' }).Contains("..")) throw new Exception("Pacote invalido: " + p);
-                if (!Ok.Contains(Path.GetExtension(p).ToLower())) throw new Exception("Arquivo nao permitido: " + p);
+                if (!Ok.Contains(Path.GetExtension(p).ToLower()) && !(p == Ini && e.FullName.EndsWith(Rem))) throw new Exception("Arquivo nao permitido: " + p);
                 if (!visto.Add(p)) throw new Exception("Dois mods mexem em " + p);
                 l.Add(new Item { Mod = k.Mod, Rel = p, Ent = e.FullName, De = k });
             }
@@ -137,7 +148,7 @@ static class Motor {
     public static bool Remover(string g) {
         Fechado(); var e = Ler(g); if (e == null) return false; TestarEscrita(g);
         foreach (var a in e.arquivos) {
-            var d = J(Cont(g), a.rel);
+            var d = Destino(g, a.rel);
             if (a.novo) { if (File.Exists(d)) File.Delete(d); }
             else File.Copy(J(Path.Combine(Dados(g), "backup"), a.rel), d, true);
         }
@@ -154,11 +165,11 @@ static class Motor {
         // mapa diferente do esperado neste PC: fica como esta (os dois arquivos do mapa juntos) e o aviso aparece no fim
         Pulados.Clear(); var fora = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var k in Itens.Where(i => i.Remendo).GroupBy(i => i.De)) using (var s = File.OpenRead(k.Key.Zip)) using (var z = new ZipArchive(s))
-            foreach (var i in k) if (!Serve(J(Cont(g), i.Rel), LerEntrada(z, i.Ent))) fora.Add(Path.ChangeExtension(i.Rel, null));
+            foreach (var i in k) if (!Serve(Destino(g, i.Rel), LerEntrada(z, i.Ent))) fora.Add(Path.ChangeExtension(i.Rel, null));
         Itens = Itens.Where(i => !i.Remendo || !fora.Contains(Path.ChangeExtension(i.Rel, null))).ToList(); Pulados.AddRange(fora.Select(Path.GetFileName));
         var e = new Estado { codigo = Codigo(), pakRenomeado = ren, arquivos = new List<Arq>() };
         foreach (var i in Itens) {
-            var d = J(Cont(g), i.Rel); bool novo = !File.Exists(d);
+            var d = Destino(g, i.Rel); bool novo = !File.Exists(d);
             if (!novo) { var b = J(Path.Combine(Dados(g), "backup"), i.Rel); Directory.CreateDirectory(Path.GetDirectoryName(b)); File.Copy(d, b, true); }
             e.arquivos.Add(new Arq { rel = i.Rel, novo = novo, mod = i.Mod });
         }
@@ -166,7 +177,7 @@ static class Motor {
         Directory.CreateDirectory(Dados(g)); File.WriteAllText(Path.Combine(Dados(g), "estado.json"), new JavaScriptSerializer { MaxJsonLength = int.MaxValue }.Serialize(e), new UTF8Encoding(false));
         try {
             int n = 0; foreach (var k in Itens.GroupBy(i => i.De)) using (var s = File.OpenRead(k.Key.Zip)) using (var z = new ZipArchive(s))
-                foreach (var i in k) { var d = J(Cont(g), i.Rel); Directory.CreateDirectory(Path.GetDirectoryName(d)); if (i.Remendo) File.WriteAllBytes(d, Remendar(File.ReadAllBytes(d), LerEntrada(z, i.Ent)));
+                foreach (var i in k) { var d = Destino(g, i.Rel); Directory.CreateDirectory(Path.GetDirectoryName(d)); if (i.Remendo) File.WriteAllBytes(d, Remendar(File.ReadAllBytes(d), LerEntrada(z, i.Ent)));
                     else using (var x = z.GetEntry(i.Ent).Open()) using (var o = File.Create(d)) x.CopyTo(o);
                     prog(++n * 100 / Itens.Count, "Instalando..."); }
             if (ren) File.Move(pak, org);
@@ -313,7 +324,10 @@ class Janela : Form {
             try { if (a == "instalar") { Motor.Lembrar(g); int up = -1; string ut = null; Motor.Instalar(g, (p, tx) => { if (p == up && tx == ut) return; up = p; ut = tx; BeginInvoke((Action)(() => { bar.Value = p; if (tx.StartsWith("Baixando")) { st.Text = "Baixando os personagens..."; sub.Text = tx.Substring(9); } else { st.Text = tx; sub.Text = ""; } })); }); } else Motor.Remover(g); } catch (Exception x) { erro = x; }
             BeginInvoke((Action)(() => {
                 ocupado = false; bar.Visible = false; Atualizar();
-                if (erro == null) { if (a == "instalar" && Motor.Pulados.Count > 0) Aviso("Os mods foram instalados, mas alguns mapas deste PC são de outra versão do jogo e ficaram como estavam:\n\n" + string.Join(", ", Motor.Pulados) + "\n\nNesses mapas não escolha o Habo Man, porque a partida não começa."); return; }
+                if (erro == null) { if (a == "instalar") {
+                    var mapas = Motor.Pulados.Where(x => x != "DefaultEngine").ToList();
+                    if (mapas.Count > 0) Aviso("Os mods foram instalados, mas alguns mapas deste PC são de outra versão do jogo e ficaram como estavam:\n\n" + string.Join(", ", mapas) + "\n\nNesses mapas não escolha o Habo Man, porque a partida não começa.");
+                    if (mapas.Count < Motor.Pulados.Count) Aviso("Os mods foram instalados, mas os bots da partida privada não puderam ser ligados: o arquivo de configuração deste PC (DefaultEngine.ini) é diferente do esperado.\n\nO resto funciona normalmente."); } return; }
                 if (erro is UnauthorizedAccessException && !Program.Elevado) { if (Program.Elevar(a, g)) { Close(); return; } }
                 Aviso(erro is Recado ? erro.Message : "Não deu certo: " + erro.Message);
             }));
