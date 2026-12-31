@@ -1,0 +1,12 @@
+import sys; sys.path[:0]=['/home/claude/roinha/mc','/home/claude/roinha/am','/home/claude/roinha/dv','/home/claude/roinha','/home/claude/f13-ribeira/fonte']; import bpy; from cyc import *
+exec(open('/home/claude/roinha/mc/grava.py').read().split("# ---- malha no molde")[0].replace("shutil.rmtree(S,ignore_errors=True)","0")); from cyc import *
+src=open(P+'dv/extra.py').read(); a=src.index("def tira("); b=src.index("def grava("); exec(src[a:b]); a=src.index("def cena("); b=src.index("def tira("); c=src[a:b].replace("Jason/J3/Textures/Jason_V3_","Jason/JX/Textures/JasonX_").replace("Jason/J3/Mesh/Skeletal/Jason_BigNeck","Jason/JX/Mesh/Skeletal/Jason_X").replace("Jason/J3/Mesh/Skeletal/J3_Mask","Jason/JX/Mesh/Skeletal/JX_Mask").replace("t(a+'_Diffuse'),t(a+'_Normal'),t(a+'_RMA')) for a in('Head','Torso','Pants','Mask')","t(a+'_D'),t(a+('_N' if a=='Head' else '_NOR')),t(a+'_RMA')) for a in('Head','Body','Pants','Mask')").replace("ey=mat('ey',t('Eyes_Diffuse'),rough=.15)","0").replace("{0:mm[0],1:mm[1],2:mm[2],3:ey}","{0:mm[0],1:mm[0],2:mm[1],3:mm[2]}").replace("dv_","jx_"); globais=D['globais']; exec(c); D=O
+def ui(molde,dest,im,fundo=None):
+    n=renomeia(CT_+molde,S+dest,[('/Game/'+molde,'/Game/'+dest),(pn(molde),pn(dest))]); assert n==2; t=Tex(S+dest); k,o,z,w,h=t.m[0]; assert t.fmt=='PF_B8G8R8A8' and im.size==(w,h)
+    if fundo: b=Image.new('RGBA',im.size,fundo); b.alpha_composite(im); im=b
+    t.x[o:o+z]=np.asarray(im)[...,[2,1,0,3]].tobytes(); t.salva(S+dest)
+cena(); luz((-190,-260,240),1.6e6,70,(1,.95,.88),(0,0,150)); luz((230,60,230),1.3e6,70,(.75,.85,1),(0,0,150)); luz((-200,150,230),6e5,70,(.8,.88,1),(0,0,150)); luz((0,-380,140),4e5,220,(.92,.94,1),(0,0,120))
+L='UI/Lobby/Textures/Img_Lobby_PlayerModel_'; U='UI/Unlocks/Characters/Img_CharUnlock_Jasons_'
+ui(U+'J3',U+'JX',tira('/tmp/k1.png',(0,0,152),310,62,18,-3,840,656)); ui(L+'JX_01',L+'JX_01',tira('/tmp/k2.png',(0,0,187),120,95,18,-3,58,58,4),(17,17,14,255)) if 0 else None
+t=Tex(CT_+L+'JX_01'); im=tira('/tmp/k2.png',(0,0,187),120,95,18,-3,58,58,4); b=Image.new('RGBA',(58,58),(17,17,14,255)); b.alpha_composite(im); k,o,z,w,h=t.m[0]; assert (w,h)==(58,58); t.x[o:o+z]=np.asarray(b)[...,[2,1,0,3]].tobytes(); os.makedirs(S+'UI/Lobby/Textures',exist_ok=True); t.salva(S+L+'JX_01')
+tira('/tmp/k3.png',(0,0,104),470,60,-14,1,520,720); tira('/tmp/k4.png',(0,0,176),180,70,16,-3,520,720); tira('/tmp/k5.png',(0,0,104),470,60,190,3,520,720); print('retratos ok')

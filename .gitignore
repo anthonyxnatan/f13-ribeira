@@ -1,0 +1,7 @@
+mods/
+__pycache__/
+# medidas de rosto e fotos usadas na modelagem nunca vao para o repositorio
+*.npy
+*.npz
+*.pkl
+fonte/**/tex_*.png

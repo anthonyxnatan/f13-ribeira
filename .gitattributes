@@ -2,3 +2,5 @@
 *.uasset binary
 *.uexp binary
 *.txt text eol=lf
+*.parte binary
+*.ubulk binary

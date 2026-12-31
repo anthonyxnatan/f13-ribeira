@@ -1,16 +1,46 @@
 [
  {
+  "nome": "Toni Troll",
+  "papel": "O Atleta",
+  "lugar": "Brandon",
+  "atributos": {
+   "Força": 8,
+   "Velocidade": 7,
+   "Conserto": 7,
+   "Resistência": 7,
+   "Sorte": 2,
+   "Compostura": 3,
+   "Furtividade": 1
+  },
+  "vaga": "Jock"
+ },
+ {
+  "nome": "Cau Whale",
+  "papel": "O Técnico",
+  "lugar": "Shelly",
+  "atributos": {
+   "Força": 6,
+   "Velocidade": 2,
+   "Conserto": 9,
+   "Resistência": 3,
+   "Sorte": 4,
+   "Compostura": 7,
+   "Furtividade": 4
+  },
+  "vaga": "Shelly"
+ },
+ {
   "nome": "Son of Binha",
   "papel": "O Líder",
   "lugar": "Kenny",
   "atributos": {
-   "Compostura": 7,
-   "Sorte": 5,
-   "Conserto": 4,
+   "Força": 3,
    "Velocidade": 5,
-   "Resistência": 5,
-   "Furtividade": 3,
-   "Força": 6
+   "Conserto": 2,
+   "Resistência": 9,
+   "Sorte": 9,
+   "Compostura": 6,
+   "Furtividade": 1
   },
   "vaga": "Head"
  },
@@ -19,59 +49,59 @@
   "papel": "O Professor",
   "lugar": "Eric",
   "atributos": {
-   "Compostura": 5,
-   "Sorte": 4,
-   "Conserto": 10,
+   "Força": 4,
    "Velocidade": 3,
-   "Resistência": 4,
-   "Furtividade": 6,
-   "Força": 3
+   "Conserto": 10,
+   "Resistência": 2,
+   "Sorte": 5,
+   "Compostura": 6,
+   "Furtividade": 5
   },
   "vaga": "Nerd"
  },
  {
-  "nome": "Cau Whale",
-  "papel": "O Técnico",
-  "lugar": "Shelly",
+  "nome": "Caio Limpurb",
+  "papel": "O Que Conhece Cada Rua",
+  "lugar": "Chad",
   "atributos": {
+   "Força": 2,
+   "Velocidade": 6,
+   "Conserto": 2,
+   "Resistência": 4,
+   "Sorte": 7,
    "Compostura": 5,
-   "Sorte": 3,
-   "Conserto": 9,
-   "Velocidade": 2,
-   "Resistência": 3,
-   "Furtividade": 5,
-   "Força": 8
+   "Furtividade": 9
   },
-  "vaga": "Shelly"
+  "vaga": "Prep"
  },
  {
   "nome": "GusGus",
   "papel": "O Pro Player",
   "lugar": "Adam",
   "atributos": {
-   "Compostura": 9,
-   "Sorte": 3,
-   "Conserto": 3,
-   "Velocidade": 7,
-   "Resistência": 5,
-   "Furtividade": 6,
-   "Força": 2
+   "Força": 4,
+   "Velocidade": 6,
+   "Conserto": 4,
+   "Resistência": 3,
+   "Sorte": 2,
+   "Compostura": 10,
+   "Furtividade": 6
   },
   "vaga": "Tough"
  },
  {
-  "nome": "Caio Limpurb",
-  "papel": "O Corredor",
-  "lugar": "Chad",
+  "nome": "Luis Labunda",
+  "papel": "O Formigão",
+  "lugar": "Mitch",
   "atributos": {
-   "Compostura": 4,
-   "Sorte": 6,
-   "Conserto": 4,
-   "Velocidade": 7,
-   "Resistência": 7,
-   "Furtividade": 4,
-   "Força": 3
+   "Força": 7,
+   "Velocidade": 8,
+   "Conserto": 3,
+   "Resistência": 4,
+   "Sorte": 5,
+   "Compostura": 3,
+   "Furtividade": 5
   },
-  "vaga": "Prep"
+  "vaga": "Stoner"
  }
 ]
